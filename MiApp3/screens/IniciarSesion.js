@@ -1,35 +1,32 @@
-import React from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, Alert } from 'react-native';
+import { Screen, Body, Field, Btn, M } from '../components';
 import { colors } from '../theme';
+import { q } from '../db';
 
-export default function IniciarSesion() {
+export default function IniciarSesion({ ir, entrar }) {
+  const [correo, setCorreo] = useState('');
+  const [pass, setPass] = useState('');
+  const login = async () => {
+    const r = await q('SELECT * FROM usuarios WHERE correo = ? AND contrasena = ?', [correo.trim().toLowerCase(), pass]);
+    if (!r.length) return Alert.alert('Datos incorrectos', 'Revisa tu correo y contraseña');
+    if (r[0].estatus !== 'Activo') return Alert.alert('Cuenta suspendida', 'Habla con el administrador');
+    entrar(r[0]);
+  };
   return (
-    <View style={styles.container}>
-      <View style={styles.logoContainer}>
-        <Text style={styles.logoText}>TC</Text>
-      </View>
-      <Text style={styles.welcomeText}>Bienvenido Usuario</Text>
-      <View style={styles.form}>
-        <Text style={styles.label}>Gmail</Text>
-        <TextInput style={styles.input} keyboardType="email-address" />
-        <Text style={styles.label}>Contraseña</Text>
-        <TextInput style={styles.input} secureTextEntry />
-        <TouchableOpacity style={styles.button}>
-          <Text style={styles.buttonText}>Iniciar sesión</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
+    <Screen>
+      <Body>
+        <View style={{ alignItems: 'center', marginTop: 50, marginBottom: 25 }}>
+          <Text style={{ color: colors.textWhite, fontSize: 30, fontWeight: 'bold' }}>TC</Text>
+          <Text style={{ color: colors.textMuted }}>Banco de Tiempo y Talento</Text>
+        </View>
+        <Text style={{ color: colors.textWhite, fontSize: 20 }}>Bienvenido</Text>
+        <Field label="Correo" keyboardType="email-address" autoCapitalize="none" value={correo} onChangeText={setCorreo} />
+        <Field label="Contraseña" secureTextEntry value={pass} onChangeText={setPass} />
+        <View style={{ marginTop: 25, flexDirection: 'row' }}><Btn label="iniciar sesion" onPress={login} /></View>
+        <View style={{ marginTop: 12, flexDirection: 'row' }}><Btn kind="ghost" label="Crear cuenta" onPress={() => ir('CrearCuenta')} /></View>
+        <M style={{ marginTop: 20 }}>Pruebas: alain@upq.edu.mx (administrador) o jose@upq.edu.mx (usuario) Contraseña: 123456</M>
+      </Body>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background, padding: 20 },
-  logoContainer: { alignItems: 'center', marginTop: 50, marginBottom: 30 },
-  logoText: { color: colors.textWhite, fontSize: 30, fontWeight: 'bold' },
-  welcomeText: { color: colors.textWhite, fontSize: 20, marginBottom: 20 },
-  form: { paddingHorizontal: 10 },
-  label: { color: colors.textMuted, fontSize: 12, marginBottom: 5, marginTop: 15 },
-  input: { borderWidth: 1, borderColor: colors.border, borderRadius: 5, color: colors.textWhite, padding: 10, height: 40 },
-  button: { backgroundColor: colors.primary, padding: 15, borderRadius: 5, alignItems: 'center', marginTop: 30 },
-  buttonText: { color: colors.textWhite, fontWeight: 'bold' }
-});
